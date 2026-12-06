@@ -388,6 +388,38 @@ void log_flag_refusal(const Impl& impl, std::string_view name, const char* reaso
     return 1;
 }
 
+/**
+ * Stages one milestone report: report_milestone(name). The bridge files it under the script's
+ * controller stem when the callback commits; a name already staged in this callback is kept once.
+ * @return Zero Lua results; a refused call raises a Lua error.
+ */
+[[nodiscard]] int context_report_milestone(lua_State* state) {
+    static_cast<void>(luaL_checkudata(state, 1, kContextMetatable));
+    StateKey key{};
+    if (!parse_state_key(state, 2, key)) {
+        return luaL_argerror(state, 2, "milestone name is invalid");
+    }
+    const std::string_view name = state_key_view(key);
+    const bool alphabet = std::all_of(name.begin(), name.end(), [](char c) noexcept {
+        return (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '_' || c == '.' || c == '/'
+               || c == '-';
+    });
+    if (!alphabet) {
+        return luaL_argerror(state, 2, "milestone names use lowercase letters, digits and _ . / -");
+    }
+    Candidate& candidate = active_frame(state).candidate;
+    for (std::size_t index = 0; index < candidate.milestoneCount; ++index) {
+        if (state_key_view(candidate.milestones[index]) == name) {
+            return 0;
+        }
+    }
+    if (candidate.milestoneCount == candidate.milestones.size()) {
+        return luaL_error(state, "milestone reports in one callback exceed their capacity");
+    }
+    candidate.milestones[candidate.milestoneCount++] = key;
+    return 0;
+}
+
 /** Arms or replaces one timer at an absolute authoritative deadline. */
 [[nodiscard]] int context_start_timer(lua_State* state) {
     static_cast<void>(luaL_checkudata(state, 1, kContextMetatable));

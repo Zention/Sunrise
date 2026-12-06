@@ -421,6 +421,18 @@ enum class InitialStateGate : std::uint8_t {
     return true;
 }
 
+/** Copies the `<stem>` of the view's `<stem>/<stem>.lua` controller; empty when it has none. */
+void assign_controller_stem(const sdk::BoundView& view, lua_vm::ProgramIdentity& identity) noexcept {
+    std::array<char, kControllerFileCapacity> file{};
+    controller_file(view, file);
+    identity.controllerStem = {};
+    const std::string_view path(file.data());
+    const std::size_t slash = path.find('/');
+    if (slash != std::string_view::npos && slash < identity.controllerStem.size()) {
+        std::copy_n(path.data(), slash, identity.controllerStem.begin());
+    }
+}
+
 /** Opens the program for one slot, binds its durable record, then reattaches or starts it. */
 [[nodiscard]] AttachResult open_program(RuntimeInstance& instance, std::uint64_t now) noexcept {
     const format::Activity* const activity = sdk::bound_activity(instance.view);
@@ -431,6 +443,7 @@ enum class InitialStateGate : std::uint8_t {
         log_line(core::log::Level::warn, &instance, "open", "invalid_sdk_view");
         return AttachResult::programError;
     }
+    assign_controller_stem(instance.view, instance.identity);
     instance.identity.sdkLuaSearchPath = sdk_lua_search_path();
     instance.identity.playerKey = instance.playerKey;
     instance.identity.readModConfig = &state::mods::config::read;
@@ -649,6 +662,7 @@ lua_vm::OpenStatus prepare_reload_program(const RuntimeInstance& instance,
         || !make_program_key(instance, *activity, source, key)) {
         return lua_vm::OpenStatus::invalidProgram;
     }
+    assign_controller_stem(instance.view, identity);
     identity.sdkLuaSearchPath = sdk_lua_search_path();
     identity.playerKey = instance.playerKey;
     identity.readModConfig = &state::mods::config::read;
@@ -674,6 +688,7 @@ bool rebind_reload_program(const RuntimeInstance& instance,
         || !sdk_bridge::program_identity(instance.view, instance.publicTarget, rebound)) {
         return false;
     }
+    assign_controller_stem(instance.view, rebound);
     rebound.sdkLuaSearchPath = identity.sdkLuaSearchPath;
     rebound.playerKey = instance.playerKey;
     rebound.readModConfig = identity.readModConfig;

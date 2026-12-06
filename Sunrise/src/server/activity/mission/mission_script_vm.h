@@ -64,6 +64,12 @@ struct SaveFlag final {
 /** Flag changes one callback may stage; they are written when it commits. */
 inline constexpr std::size_t kSaveFlagWriteCapacity = 32;
 
+/** Milestones one callback may report; they reach the Archipelago bridge when it commits. */
+inline constexpr std::size_t kMilestoneCapacity = 8;
+
+/** Holds the controller stem, the `<stem>` of `<stem>/<stem>.lua`. */
+inline constexpr std::size_t kControllerStemCapacity = 120;
+
 /** Reads one flag; false when the save does not answer. */
 using SaveFlagReader = bool (*)(std::string_view modId,
                                 const state::activity::mission::StateKey& name,
@@ -75,6 +81,8 @@ using SaveFlagWriter = bool (*)(std::string_view modId, std::span<const SaveFlag
 struct ProgramIdentity final {
     std::array<char, 72> sdkBuildId{};
     std::array<char, 64> activityId{};
+    /** The script's controller stem, which milestones are reported under; may be empty. */
+    std::array<char, kControllerStemCapacity> controllerStem{};
     /** The only filesystem search path available to generated-module require calls. */
     std::array<char, kSearchPathByteCapacity> sdkLuaSearchPath{};
     std::uint32_t activityRow{};

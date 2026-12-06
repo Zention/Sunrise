@@ -17,7 +17,8 @@
     "activity_sdk_generation": {
       "lua_declarations": true
     },
-    "studio_attach": false
+    "studio_attach": false,
+    "archipelago": false
   },
   "steam": {
     "language": "english",

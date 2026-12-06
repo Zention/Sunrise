@@ -693,6 +693,7 @@ constexpr std::array<ContextBinding, std::size(api::kContextMembers)> kContextBi
     {"clear_variable", &context_clear_variable},
     {"set_flag", &context_set_flag},
     {"get_flag", &context_get_flag},
+    {"report_milestone", &context_report_milestone},
     {"start_timer", &context_start_timer},
     {"cancel_timer", &context_cancel_timer},
     // A script no mod ships gets the handle too; every key it reads is nil.

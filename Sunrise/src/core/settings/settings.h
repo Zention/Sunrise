@@ -60,6 +60,11 @@ struct Settings {
      * process in this Windows session can reach them; there is no network path.
      */
     bool studioAttach{false};
+    /**
+     * Links to the Sunrise Archipelago client through files in `Sunrise\archipelago\`: reports
+     * mission milestones and applies the items it receives.
+     */
+    bool archipelago{false};
     /** Core-owned sink and channel policy. */
     log::Settings logging;
     /** Core-owned boot gate for activity SDK generation. */

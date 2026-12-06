@@ -17,6 +17,7 @@
 #include "../bap/runtime.h"
 #include "../gameplay/gameplay_runtime.h"
 #include "../http/server_http.h"
+#include "../archipelago/archipelago_bridge.h"
 #include "../studio/studio_command_link.h"
 #include "../studio/studio_investment_link.h"
 #include "../transport/bap_listener.h"
@@ -238,6 +239,7 @@ void service(std::uint64_t now) noexcept {
         // Cancel disconnected requests before a mission can publish its reload.
         studio::service(now);
         studio::service_investment(now);
+        archipelago::service(now);
         activity::mission::service(now);
     });
     slice += timed_stage(Stage::gameplay, "gameplay", [now] {
@@ -263,6 +265,7 @@ void shutdown() noexcept {
     client::network::unregister_bap_consumer(&bap::consume);
     client::network::unregister_http_consumer(&http::consume);
     bap::shutdown();
+    archipelago::shutdown();
     studio::shutdown_investment();
     studio::shutdown();
     activity::mission::shutdown();

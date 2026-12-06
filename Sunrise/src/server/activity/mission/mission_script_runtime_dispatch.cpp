@@ -18,6 +18,8 @@
 #include "../../../state/activity/membership/mission_party.h"
 #include "../../../state/build_data/runtime.h"
 #include "../../../state/build_data/spawn_sets/spawn_set_catalog.h"
+#include "../../archipelago/archipelago_bridge.h"
+#include "../../archipelago/archipelago_protocol.h"
 #include "../../bap/runtime.h"
 #include "../../gameplay/squad_entity_retirement.h"
 #include "../activity_sdk_device_runtime.h"
@@ -1198,6 +1200,11 @@ void dispatch_intent(RuntimeInstance& instance, std::uint64_t now) noexcept {
         }
         const devices::Status status =
             lifetimes::set_reserved(instance.view, intent.lifetimeState, reservation);
+        if (status == devices::Status::queued
+            && intent.lifetimeState == mission_state::kCompletedLifetimeState) {
+            archipelago::report_milestone(instance.identity.controllerStem.data(),
+                                          archipelago::kCompleteMilestone);
+        }
         finish_reserved(
             instance, now, reservation, status, "lifetime_enqueued", "lifetime_refused");
         return;

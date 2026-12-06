@@ -60,6 +60,9 @@ struct Candidate final {
     std::size_t variableCount{};
     std::size_t timerCount{};
     std::size_t saveFlagCount{};
+    /** Milestones reported by this callback, one row per name, sent at commit. */
+    std::array<StateKey, kMilestoneCapacity> milestones{};
+    std::size_t milestoneCount{};
     std::uint64_t nextTimerSequence{state::activity::mission::kFirstTimerSequence};
     std::uint64_t nextIntentKey{state::activity::mission::kFirstIntentKey};
     std::uint32_t phase{};

@@ -364,6 +364,12 @@ inline constexpr MemberSpec kContextMembers[]{
      .arguments = kNameArguments,
      .returns = kFlagValue,
      .note = "sees a set_flag made earlier in this callback"},
+    {.name = "report_milestone",
+     .kind = MemberKind::update,
+     .call = CallForm::positional,
+     .arguments = kNameArguments,
+     .note = "lowercase letters, digits and _ . / -; reaches the Archipelago bridge when the "
+             "callback commits, under the script's controller stem"},
     {.name = "start_timer",
      .kind = MemberKind::update,
      .call = CallForm::positional,

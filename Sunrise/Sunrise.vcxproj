@@ -1060,6 +1060,8 @@
     <ClCompile Include="src\server\activity\activity_sdk_actor_program.cpp" />
     <ClCompile Include="src\server\activity\mission\mission_script_runtime_attach.cpp" />
     <ClCompile Include="src\server\activity\mission\mission_script_runtime_reload.cpp" />
+    <ClCompile Include="src\server\archipelago\archipelago_bridge.cpp" />
+    <ClCompile Include="src\server\archipelago\archipelago_protocol.cpp" />
     <ClCompile Include="src\server\studio\studio_command_link.cpp" />
     <ClCompile Include="src\server\studio\studio_investment_link.cpp" />
     <ClCompile Include="src\server\studio\studio_investment_payloads.cpp" />
@@ -2570,6 +2572,8 @@
     <ClInclude Include="src\state\build_data\runtime\domain_markers.h" />
     <ClInclude Include="src\server\transport\bap_listener.h" />
     <ClInclude Include="src\server\runtime\server_runtime.h" />
+    <ClInclude Include="src\server\archipelago\archipelago_bridge.h" />
+    <ClInclude Include="src\server\archipelago\archipelago_protocol.h" />
     <ClInclude Include="src\server\studio\studio_command_link.h" />
     <ClInclude Include="src\server\studio\studio_reload_manifest.h" />
     <ClInclude Include="src\server\studio\studio_tag_reload.h" />

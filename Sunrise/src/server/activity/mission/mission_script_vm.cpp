@@ -4,6 +4,7 @@
 #include <limits>
 #include <new>
 
+#include "../../archipelago/archipelago_bridge.h"
 #include "mission_api.h"
 #include "mission_script_lua_resolve.h"
 #include "mission_script_variable_log.h"
@@ -384,6 +385,12 @@ void initialize_candidate(const Impl& impl, Candidate& candidate) noexcept {
         impl.faulted = true;
         return CallStatus::scriptError;
     }
+    // Nothing after the save write can fail, so a reported milestone always belongs to a commit.
+    for (std::size_t index = 0; index < candidate.milestoneCount; ++index) {
+        const StateKey& milestone = candidate.milestones[index];
+        archipelago::report_milestone(impl.identity.controllerStem.data(),
+                                      {milestone.bytes.data(), milestone.length});
+    }
     for (Intent& intent : candidate.intents) {
         impl.outbox.push_back(std::move(intent));
     }
@@ -459,7 +466,8 @@ void initialize_candidate(const Impl& impl, Candidate& candidate) noexcept {
     lua_settop(impl.state, 0);
     collect_after_transaction(impl);
     if (!handled) {
-        if (durable_delta(impl, frame.candidate) || frame.candidate.saveFlagCount != 0) {
+        if (durable_delta(impl, frame.candidate) || frame.candidate.saveFlagCount != 0
+            || frame.candidate.milestoneCount != 0) {
             const CallStatus committed = commit_candidate(impl, frame.candidate);
             return committed == CallStatus::committed ? CallStatus::noHandler : committed;
         }

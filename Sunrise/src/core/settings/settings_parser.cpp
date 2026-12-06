@@ -203,6 +203,7 @@ bool Parser::core(Settings& output) noexcept {
     bool hasLogging = false;
     bool hasActivitySdkGeneration = false;
     bool hasStudioAttach = false;
+    bool hasArchipelago = false;
     for (;;) {
         std::string_view key;
         if (!string(key) || !consume(':')) {
@@ -218,6 +219,11 @@ bool Parser::core(Settings& output) noexcept {
                 return false;
             }
             hasStudioAttach = true;
+        } else if (key == "archipelago") {
+            if (hasArchipelago || !boolean(output.archipelago)) {
+                return false;
+            }
+            hasArchipelago = true;
         } else if (key == "activity_sdk_generation") {
             if (hasActivitySdkGeneration
                 || !activity_sdk_generation_settings(output.activitySdkGeneration)) {
