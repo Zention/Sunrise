@@ -96,7 +96,10 @@ public:
                 value.reset();
                 return true;
             }
-            return column(index, value.emplace());
+            // Falls through to the shared return, which MSVC otherwise reports as unreachable.
+            if (!column(index, value.emplace())) {
+                return false;
+            }
         } else if constexpr (kIsByteArray<T>) {
             if (sqlite3_column_type(statement_, index) != SQLITE_BLOB
                 || static_cast<std::size_t>(sqlite3_column_bytes(statement_, index))
